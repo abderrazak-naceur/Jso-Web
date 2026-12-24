@@ -18,6 +18,37 @@ import { CLUB_FOUNDED, CLUB_NAME } from '../site/brand'
 import SectionHeading from './SectionHeading'
 import { SectionError, SectionLoading } from './SectionState'
 
+const JSO_HOODIE_MODELS = [
+  { id: 1, name: 'Heritage 1973', colors: ['#0B1D51', '#FFC700', '#FFFFFF'], body: '#0B1D51', panel: '#0B1D51', detail: '#FFC700', description: 'Bleu navy classique, grand 1973 doré au centre et petit écusson côté cœur.' },
+  { id: 2, name: 'Classic Tricolore', colors: ['#FFFFFF', '#FFC700', '#0B1D51'], body: '#0B1D51', panel: '#FFFFFF', detail: '#FFC700', description: 'Haut blanc, bande dorée et bas navy : le modèle classique repris de votre référence.' },
+  { id: 3, name: 'Elite Club', colors: ['#0B1D51', '#FFFFFF', '#FFC700'], body: '#0B1D51', panel: '#0B1D51', detail: '#FFFFFF', description: 'Coupe premium navy, fines lignes blanches et cordons dorés.' },
+  { id: 4, name: 'Ultras Noir & Or', colors: ['#000000', '#FFC700', '#0B1D51'], body: '#000000', panel: '#000000', detail: '#FFC700', description: 'Base noire, touches or sur les poignets et JSO vertical sur la manche.' },
+  { id: 5, name: 'Notre Fierté', colors: ['#0B1D51', '#FFC700', '#FFFFFF'], body: '#0B1D51', panel: '#0B1D51', detail: '#FFC700', description: 'Grand 1973 au dos, petit logo devant et inscription Notre Fierté sur la manche.' },
+  { id: 6, name: 'Streetwear Oudhref', colors: ['#000000', '#0B1D51', '#FFC700'], body: '#000000', panel: '#0B1D51', detail: '#FFC700', description: 'Noir et navy avec chevrons dorés simples, sans illustration imprimée.' },
+  { id: 7, name: 'Retro 73', colors: ['#FFFFFF', '#0B1D51', '#FFC700'], body: '#FFFFFF', panel: '#FFFFFF', detail: '#0B1D51', description: 'Blanc vintage, bord-côtes navy et détails dorés discrets.' },
+  { id: 8, name: 'Gold Stripe', colors: ['#0B1D51', '#FFC700', '#000000'], body: '#0B1D51', panel: '#0B1D51', detail: '#FFC700', description: 'Deux bandes dorées sur les manches et logo ton sur ton contrasté.' },
+  { id: 9, name: 'JSO Minimal', colors: ['#0B1D51', '#FFFFFF', '#000000'], body: '#0B1D51', panel: '#0B1D51', detail: '#FFFFFF', description: 'Style minimal, petit JSO brodé devant et 1973 en petit dans le dos.' },
+  { id: 10, name: 'Supporter Signature', colors: ['#000000', '#FFFFFF', '#FFC700'], body: '#000000', panel: '#000000', detail: '#FFFFFF', description: 'Noir élégant, lettres blanches et liserés dorés, facile à réaliser en broderie.' },
+]
+
+function HoodiePreview({ model }) {
+  return (
+    <div className="grid aspect-[4/3] place-items-center overflow-hidden bg-slate-100 p-3" aria-label={`Aperçu graphique du hoodie ${model.name}`}>
+      <svg viewBox="0 0 220 190" role="img" aria-label={`Silhouette de hoodie JSO modèle ${model.id}`} className="h-full max-h-52 w-full">
+        <path d="M75 26 Q110 -2 145 26 L164 48 195 63 180 112 159 103 154 174 Q110 187 66 174 L61 103 40 112 25 63 56 48Z" fill={model.body}/>
+        <path d="M75 26 Q110 -2 145 26 L135 58 110 72 85 58Z" fill={model.detail}/>
+        <path d="M84 30 Q110 14 136 30 L126 52 110 62 94 52Z" fill={model.body}/>
+        <path d="M56 48 40 64 30 91 44 99 59 74 M164 48 180 64 190 91 176 99 161 74" fill="none" stroke={model.detail} strokeWidth="5" strokeLinecap="round"/>
+        <path d="M68 174 Q110 184 152 174" fill="none" stroke={model.detail} strokeWidth="5"/>
+        <path d="M93 60 88 83 M127 60 132 83" stroke={model.detail} strokeWidth="3" strokeLinecap="round"/>
+        <text x="110" y="106" textAnchor="middle" fontSize="18" fontWeight="900" fill={model.detail}>JSO</text>
+        <text x="110" y="127" textAnchor="middle" fontSize="24" fontWeight="900" fill={model.detail}>1973</text>
+        <path d="M79 137 Q110 144 141 137" stroke={model.detail} strokeWidth="3" fill="none"/>
+      </svg>
+    </div>
+  )
+}
+
 export function ShopSection({ section, products, cart, onOpenCart, status = 'ready' }) {
   return (
     <section id="shop" aria-labelledby="shop-title" className="mx-auto max-w-7xl px-5 py-20 lg:px-8">
@@ -28,21 +59,59 @@ export function ShopSection({ section, products, cart, onOpenCart, status = 'rea
             section={section}
             title="Porte les couleurs."
             muted="Vis l’identité."
-            description="Retrouvez les produits officiels de la Jeunesse Sportive de Oudhref."
+            description="Retrouvez les produits officiels et les 10 idées de hoodies JSO 1973, dans les couleurs du club."
             action={products.length > 0 ? (
               <button type="button" onClick={onOpenCart} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-jso-navy px-6 py-4 font-extrabold text-white transition hover:bg-jso-blue">
                 <ShoppingBag size={18} aria-hidden="true" /> Panier ({cart.count})
               </button>
             ) : null}
           />
+          <div className="mt-10">
+            <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <p className="text-xs font-black uppercase tracking-[0.18em] text-jso-navy/70">Collection club · 1973</p>
+                <h3 className="mt-1 text-2xl font-black text-jso-navy sm:text-3xl">Les 10 modèles hoodie JSO</h3>
+                <p className="mt-2 max-w-2xl text-sm font-semibold text-jso-navy/75">Aperçus vectoriels simples, sans photos ni illustrations imprimées. Les décorations proposées sont limitées aux couleurs Bleu Navy #0B1D51, Jaune Or #FFC700, Blanc #FFFFFF et Noir #000000.</p>
+              </div>
+              <span className="rounded-full bg-jso-navy px-4 py-2 text-sm font-extrabold text-jso-gold">5 modèles par rangée</span>
+            </div>
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
+              {JSO_HOODIE_MODELS.slice(0, 5).map((model) => (
+                <article key={model.id} className="overflow-hidden rounded-2xl bg-white shadow-lg shadow-jso-navy/10">
+                  <HoodiePreview model={model}/>
+                  <div className="p-4">
+                    <p className="text-xs font-black uppercase tracking-widest text-jso-blue">Modèle {String(model.id).padStart(2, '0')}</p>
+                    <h4 className="mt-1 text-lg font-black text-jso-navy">{model.name}</h4>
+                    <p className="mt-2 text-sm leading-5 text-slate-600">{model.description}</p>
+                    <div className="mt-3 flex gap-1.5" aria-label="Palette du modèle">
+                      {model.colors.map((color) => <span key={color} title={color} className="h-4 w-4 rounded-full border border-slate-300" style={{ backgroundColor: color }}/>)}
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+            <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
+              {JSO_HOODIE_MODELS.slice(5).map((model) => (
+                <article key={model.id} className="overflow-hidden rounded-2xl bg-white shadow-lg shadow-jso-navy/10">
+                  <HoodiePreview model={model}/>
+                  <div className="p-4">
+                    <p className="text-xs font-black uppercase tracking-widest text-jso-blue">Modèle {String(model.id).padStart(2, '0')}</p>
+                    <h4 className="mt-1 text-lg font-black text-jso-navy">{model.name}</h4>
+                    <p className="mt-2 text-sm leading-5 text-slate-600">{model.description}</p>
+                    <div className="mt-3 flex gap-1.5" aria-label="Palette du modèle">
+                      {model.colors.map((color) => <span key={color} title={color} className="h-4 w-4 rounded-full border border-slate-300" style={{ backgroundColor: color }}/>)}
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
           {status === 'loading' ? (
-            <p className="mt-10 rounded-2xl bg-white/45 p-6 font-semibold text-jso-navy/75" role="status">Chargement de la boutique…</p>
+            <p className="mt-10 rounded-2xl bg-white/45 p-6 font-semibold text-jso-navy/75" role="status">Chargement des produits…</p>
           ) : status === 'error' ? (
             <p className="mt-10 rounded-2xl bg-white/60 p-6 font-semibold text-jso-navy/75" role="alert">La boutique est momentanément indisponible.</p>
-          ) : products.length === 0 ? (
-            <p className="mt-10 rounded-2xl bg-white/45 p-6 font-semibold text-jso-navy/75">La boutique arrive bientôt. Les produits officiels seront disponibles ici.</p>
-          ) : (
-            <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          ) : products.length > 0 ? (
+            <div className="mt-12 grid gap-5 border-t border-jso-navy/15 pt-10 sm:grid-cols-2 lg:grid-cols-3">
               {products.map((rawProduct) => {
                 const product = {
                   id: pick(rawProduct, 'id', 'Id'),
@@ -77,6 +146,8 @@ export function ShopSection({ section, products, cart, onOpenCart, status = 'rea
                 )
               })}
             </div>
+          ) : (
+            <p className="mt-10 rounded-2xl bg-white/45 p-6 font-semibold text-jso-navy/75">Les articles officiels à vendre seront ajoutés ici dès leur disponibilité.</p>
           )}
         </div>
       </div>
