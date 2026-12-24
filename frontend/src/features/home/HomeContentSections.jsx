@@ -72,9 +72,16 @@ export function ShopSection({ section, products, cart, onOpenCart, status = 'rea
               <p className="mt-2 text-sm font-bold text-jso-blue">Promo : économisez 20 TND</p>
               <label htmlFor="jso-hoodie-size" className="mt-5 text-sm font-extrabold text-jso-navy">Choisir la taille</label>
               <select id="jso-hoodie-size" value={hoodieSize} onChange={(event) => setHoodieSize(event.target.value)} className="mt-2 rounded-xl border border-slate-300 bg-white px-4 py-3 font-bold text-jso-navy">
-                <option value="T1">T1 · 38–40 (M–L)</option>
-                <option value="T2">T2 · 42–44 (XL–XXL)</option>
-                <option value="T3">T3 · 46–48 (2XL–3XL)</option>
+                <optgroup label="Enfants">
+                  <option value="T1">T1 · 4–6 ans</option>
+                  <option value="T2">T2 · 8–10 ans</option>
+                  <option value="T3">T3 · 12–14 ans</option>
+                </optgroup>
+                <optgroup label="Adultes">
+                  <option value="T4">T4 · 38–40 (M–L)</option>
+                  <option value="T5">T5 · 42–44 (XL–XXL)</option>
+                  <option value="T6">T6 · 46–48 (2XL–3XL)</option>
+                </optgroup>
               </select>
               <button type="button" onClick={() => cart.add({ ...featuredHoodie, slug: 'jso-1973-classique', inStock: true, description: featuredHoodie.description + ' Taille : ' + hoodieSize })} className="mt-5 inline-flex min-h-14 items-center justify-center gap-2 rounded-full bg-jso-navy px-6 py-4 font-extrabold text-white transition hover:bg-jso-blue">
                 <ShoppingBag size={18} aria-hidden="true" /> Commander · 75 TND
