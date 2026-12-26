@@ -1,4 +1,3 @@
-import { useState } from 'react'
 export { default as TeamSection } from '../team/TeamSection'
 
 import {
@@ -16,20 +15,20 @@ import {
 } from 'lucide-react'
 import { formatDate, formatMoney, formatTime, pick } from '../../lib/format'
 import { CLUB_FOUNDED, CLUB_NAME } from '../site/brand'
+import { isHoodieReservationProduct } from '../shop/hoodieReservation'
 import SectionHeading from './SectionHeading'
 import { SectionError, SectionLoading } from './SectionState'
 
 export function ShopSection({ section, products, cart, onOpenCart, status = 'ready' }) {
-  const [hoodieSize, setHoodieSize] = useState('T1')
+  // Use the persisted product ID and slug returned by the API. The old
+  // hard-coded cart item had no database ID and could not be reserved.
+  const featuredHoodieProduct = products.find(isHoodieReservationProduct)
   const featuredHoodie = {
-    id: 'jso-1973-classique',
-    name: 'JSO 1973 Classique – Hoodie officiel',
-    description: 'Sweat à capuche bleu navy, logo brodé discret, grand 1973 doré, détails Notre Fierté et dos uni.',
-    price: 75,
-    originalPrice: 95,
-    currency: 'TND',
-    category: 'Collection JSO 1973',
-    inStock: true,
+    name: featuredHoodieProduct ? pick(featuredHoodieProduct, 'name', 'Name') : 'JSO 1973 Classique – Hoodie officiel',
+    description: pick(featuredHoodieProduct, 'description', 'Description') || 'Sweat à capuche bleu navy, logo brodé discret et dos uni.',
+    price: featuredHoodieProduct ? pick(featuredHoodieProduct, 'price', 'Price') : null,
+    currency: pick(featuredHoodieProduct, 'currency', 'Currency') || 'TND',
+    slug: pick(featuredHoodieProduct, 'slug', 'Slug'),
   }
 
   return (
@@ -65,27 +64,21 @@ export function ShopSection({ section, products, cart, onOpenCart, status = 'rea
               <h3 className="mt-2 text-3xl font-black text-jso-navy sm:text-4xl">{featuredHoodie.name}</h3>
               <p className="mt-3 leading-6 text-slate-600">{featuredHoodie.description}</p>
               <div className="mt-5 flex flex-wrap items-baseline gap-3">
-                <span className="text-4xl font-black text-jso-navy">{featuredHoodie.price} TND</span>
-                <span className="text-xl font-bold text-slate-400 line-through">{featuredHoodie.originalPrice} TND</span>
-                <span className="rounded-full bg-red-100 px-3 py-1 text-sm font-black text-red-700">−21%</span>
+                {featuredHoodie.price !== null
+                  ? <span className="text-4xl font-black text-jso-navy">{formatMoney(featuredHoodie.price, featuredHoodie.currency)}</span>
+                  : <span className="text-sm font-bold text-slate-500">{status === 'loading' ? 'Chargement du produit…' : 'Produit à configurer dans la boutique'}</span>}
               </div>
-              <p className="mt-2 text-sm font-bold text-jso-blue">Promo : économisez 20 TND</p>
-              <label htmlFor="jso-hoodie-size" className="mt-5 text-sm font-extrabold text-jso-navy">Choisir la taille</label>
-              <select id="jso-hoodie-size" value={hoodieSize} onChange={(event) => setHoodieSize(event.target.value)} className="mt-2 rounded-xl border border-slate-300 bg-white px-4 py-3 font-bold text-jso-navy">
-                <optgroup label="Enfants">
-                  <option value="T1">T1 · 4–6 ans</option>
-                  <option value="T2">T2 · 8–10 ans</option>
-                  <option value="T3">T3 · 12–14 ans</option>
-                </optgroup>
-                <optgroup label="Adultes">
-                  <option value="T4">T4 · 38–40 (M–L)</option>
-                  <option value="T5">T5 · 42–44 (XL–XXL)</option>
-                  <option value="T6">T6 · 46–48 (2XL–3XL)</option>
-                </optgroup>
-              </select>
-              <button type="button" onClick={() => cart.add({ ...featuredHoodie, slug: 'jso-1973-classique', inStock: true, description: featuredHoodie.description + ' Taille : ' + hoodieSize })} className="mt-5 inline-flex min-h-14 items-center justify-center gap-2 rounded-full bg-jso-navy px-6 py-4 font-extrabold text-white transition hover:bg-jso-blue">
-                <ShoppingBag size={18} aria-hidden="true" /> Commander · 75 TND
-              </button>
+              {featuredHoodie.slug ? (
+                <a href={'/boutique/' + encodeURIComponent(featuredHoodie.slug)} className="mt-5 inline-flex min-h-14 items-center justify-center gap-2 rounded-full bg-jso-navy px-6 py-4 font-extrabold text-white transition hover:bg-jso-blue">
+                  Commander — pré-réserver
+                </a>
+              ) : (
+                <p role="status" className="mt-5 rounded-xl bg-slate-100 p-4 text-sm font-semibold text-slate-600">
+                  {status === 'loading'
+                    ? 'Préparation du formulaire de pré-réservation…'
+                    : 'La pré-réservation sera disponible dès que le produit officiel sera activé dans le catalogue.'}
+                </p>
+              )}
               <ul className="mt-5 space-y-2 text-sm font-semibold text-slate-600">
                 <li>✓ Logo poitrine discret (max. 4 cm)</li><li>✓ Cordon et intérieur de capuche navy</li><li>✓ Dos uni, sans inscription</li><li>✓ Détails jaune or JSO 1973</li>
               </ul>
@@ -117,7 +110,16 @@ export function ShopSection({ section, products, cart, onOpenCart, status = 'rea
                       {product.category && <p className="text-xs font-extrabold uppercase tracking-[0.15em] text-jso-blue">{product.category}</p>}
                       <h3 className="mt-1 text-xl font-black text-jso-ink">{product.slug ? <a href={'/boutique/' + encodeURIComponent(product.slug)} className="hover:text-jso-blue hover:underline">{product.name}</a> : product.name}</h3>
                       {product.description && <p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-500">{product.description}</p>}
-                      <div className="mt-auto flex items-center justify-between gap-3 pt-5"><span className="text-xl font-black text-jso-navy">{formatMoney(product.price, product.currency)}</span>{product.inStock ? <button type="button" onClick={() => cart.add(product)} className="rounded-full bg-jso-navy px-4 py-2.5 text-sm font-extrabold text-white transition hover:bg-jso-blue">Ajouter</button> : <span className="rounded-full bg-slate-100 px-3 py-2 text-xs font-bold text-slate-400">Épuisé</span>}</div>
+                      <div className="mt-auto flex items-center justify-between gap-3 pt-5">
+                         <span className="text-xl font-black text-jso-navy">{formatMoney(product.price, product.currency)}</span>
+                         {isHoodieReservationProduct(product)
+                           ? product.slug
+                             ? <a href={'/boutique/' + encodeURIComponent(product.slug)} className="rounded-full bg-jso-navy px-4 py-2.5 text-sm font-extrabold text-white transition hover:bg-jso-blue">Pré-réserver</a>
+                             : <span className="text-xs font-bold text-slate-400">Lien indisponible</span>
+                           : product.inStock
+                             ? <button type="button" onClick={() => cart.add(product)} className="rounded-full bg-jso-navy px-4 py-2.5 text-sm font-extrabold text-white transition hover:bg-jso-blue">Ajouter</button>
+                             : <span className="rounded-full bg-slate-100 px-3 py-2 text-xs font-bold text-slate-400">Épuisé</span>}
+                       </div>
                     </div>
                   </article>
                 )

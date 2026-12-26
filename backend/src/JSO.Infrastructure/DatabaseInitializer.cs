@@ -61,6 +61,8 @@ public sealed class DatabaseInitializer(
 
     private async Task SeedProductionDataAsync(CancellationToken ct)
     {
+        await DevelopmentDataSeeder.EnsureOfficialHoodieProductAsync(db, ct);
+
         var email = configuration["ADMIN_BOOTSTRAP_EMAIL"]?.Trim().ToLowerInvariant();
         var password = configuration["ADMIN_BOOTSTRAP_PASSWORD"];
         var resetBootstrapPassword = string.Equals(

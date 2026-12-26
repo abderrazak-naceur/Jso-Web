@@ -225,6 +225,8 @@ public static class DevelopmentDataSeeder
             );
         }
 
+        await EnsureOfficialHoodieProductAsync(db, ct);
+
         if (!await db.ClubEvents.AnyAsync(ct))
         {
             // Build day+hour instants in UTC: PostgreSQL 'timestamp with time
@@ -393,5 +395,49 @@ public static class DevelopmentDataSeeder
 
         await db.SaveChangesAsync(ct);
         logger.LogInformation("JSO development data is ready for {Club}.", club.Name);
+    }
+
+    // The Boutique hero used to display a hard-coded hoodie that had no
+    // persistent Product ID. Promote the seeded legacy hoodie row when present,
+    // preserving its ID, price, stock and URL; otherwise create the official
+    // product record required by anonymous reservations.
+    public static async Task EnsureOfficialHoodieProductAsync(JsoDbContext db, CancellationToken ct = default)
+    {
+        // Include unsaved seed products in the same DbContext (the development
+        // seed initially adds its catalogue before the final SaveChanges call).
+        var official = db.Products.Local.FirstOrDefault(x => x.Slug == "jso-1973-classique")
+            ?? await db.Products.SingleOrDefaultAsync(x => x.Slug == "jso-1973-classique", ct);
+        if (official is not null)
+        {
+            await db.SaveChangesAsync(ct);
+            return;
+        }
+
+        var legacy = db.Products.Local.FirstOrDefault(x => x.Slug == "hoodie-officiel")
+            ?? await db.Products.SingleOrDefaultAsync(x => x.Slug == "hoodie-officiel", ct);
+        if (legacy is not null)
+        {
+            legacy.Name = "JSO 1973 Classique – Hoodie officiel";
+            legacy.Description = "Hoodie officiel bleu navy JSO 1973, logo discret et dos uni.";
+            legacy.Category = "Collection JSO 1973";
+            if (string.IsNullOrWhiteSpace(legacy.ImageUrl)) legacy.ImageUrl = "/hoodie.svg";
+        }
+        else
+        {
+            db.Products.Add(new Product
+            {
+                Name = "JSO 1973 Classique – Hoodie officiel",
+                Slug = "jso-1973-classique",
+                Description = "Hoodie officiel bleu navy JSO 1973, logo discret et dos uni.",
+                Price = 75m,
+                Currency = "TND",
+                Category = "Collection JSO 1973",
+                ImageUrl = "/hoodie.svg",
+                Stock = 0,
+                IsActive = true
+            });
+        }
+
+        await db.SaveChangesAsync(ct);
     }
 }
