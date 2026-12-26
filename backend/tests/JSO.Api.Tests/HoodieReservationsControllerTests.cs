@@ -38,7 +38,6 @@ public sealed class HoodieReservationsControllerTests
             IsActive = true
         };
         db.Products.Add(legacy);
-        await db.SaveChangesAsync();
 
         await DevelopmentDataSeeder.EnsureOfficialHoodieProductAsync(db);
 
