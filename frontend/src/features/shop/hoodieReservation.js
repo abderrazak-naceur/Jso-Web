@@ -7,6 +7,6 @@ export function isHoodieReservationProduct(product) {
   const category = String(product.category ?? product.Category ?? '')
   const identity = `${slug} ${name} ${category}`
 
-  return /jso[\\s-]*1973[\\s-]*classique/i.test(identity)
+  return /jso[\s-]*1973[\s-]*classique/i.test(identity)
     || (/(hoodie|sweat)/i.test(`${slug} ${name}`) && /(jso|1973)/i.test(`${name} ${category}`))
 }
