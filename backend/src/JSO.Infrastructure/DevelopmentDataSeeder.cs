@@ -403,10 +403,18 @@ public static class DevelopmentDataSeeder
     // product record required by anonymous reservations.
     public static async Task EnsureOfficialHoodieProductAsync(JsoDbContext db, CancellationToken ct = default)
     {
-        var official = await db.Products.SingleOrDefaultAsync(x => x.Slug == "jso-1973-classique", ct);
-        if (official is not null) return;
+        // Include unsaved seed products in the same DbContext (the development
+        // seed initially adds its catalogue before the final SaveChanges call).
+        var official = db.Products.Local.FirstOrDefault(x => x.Slug == "jso-1973-classique")
+            ?? await db.Products.SingleOrDefaultAsync(x => x.Slug == "jso-1973-classique", ct);
+        if (official is not null)
+        {
+            await db.SaveChangesAsync(ct);
+            return;
+        }
 
-        var legacy = await db.Products.SingleOrDefaultAsync(x => x.Slug == "hoodie-officiel", ct);
+        var legacy = db.Products.Local.FirstOrDefault(x => x.Slug == "hoodie-officiel")
+            ?? await db.Products.SingleOrDefaultAsync(x => x.Slug == "hoodie-officiel", ct);
         if (legacy is not null)
         {
             legacy.Name = "JSO 1973 Classique – Hoodie officiel";
