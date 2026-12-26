@@ -19,6 +19,55 @@ public sealed class HoodieReservationsControllerTests
     }
 
     [Fact]
+    public async Task Development_seeder_promotes_the_existing_hoodie_product_and_preserves_its_id_price_and_stock()
+    {
+        var options = new DbContextOptionsBuilder<JsoDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .Options;
+
+        await using var db = new JsoDbContext(options);
+        var legacy = new Product
+        {
+            Name = "Hoodie Officiel",
+            Slug = "hoodie-officiel",
+            Price = 89.90m,
+            Currency = "TND",
+            Category = "Textile",
+            ImageUrl = "/hoodie.svg",
+            Stock = 25,
+            IsActive = true
+        };
+        db.Products.Add(legacy);
+        await db.SaveChangesAsync();
+
+        await DevelopmentDataSeeder.EnsureOfficialHoodieProductAsync(db);
+
+        var official = await db.Products.SingleAsync();
+        Assert.Equal(legacy.Id, official.Id);
+        Assert.Equal("JSO 1973 Classique – Hoodie officiel", official.Name);
+        Assert.Equal("Collection JSO 1973", official.Category);
+        Assert.Equal(89.90m, official.Price);
+        Assert.Equal(25, official.Stock);
+    }
+
+    [Fact]
+    public async Task Production_seeder_creates_official_hoodie_product_when_no_legacy_product_exists()
+    {
+        var options = new DbContextOptionsBuilder<JsoDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .Options;
+
+        await using var db = new JsoDbContext(options);
+        await DevelopmentDataSeeder.EnsureOfficialHoodieProductAsync(db);
+
+        var official = await db.Products.SingleAsync();
+        Assert.Equal("jso-1973-classique", official.Slug);
+        Assert.Equal("JSO 1973 Classique – Hoodie officiel", official.Name);
+        Assert.Equal(75m, official.Price);
+        Assert.True(official.IsActive);
+    }
+
+    [Fact]
     public async Task Anonymous_create_persists_a_pre_reservation_without_creating_a_customer_account()
     {
         var options = new DbContextOptionsBuilder<JsoDbContext>()
