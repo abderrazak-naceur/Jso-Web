@@ -27,6 +27,7 @@ public sealed class JsoDbContext(DbContextOptions<JsoDbContext> options) : DbCon
  public DbSet<FanUser> FanUsers => Set<FanUser>();
  public DbSet<PasswordResetToken> PasswordResetTokens => Set<PasswordResetToken>();
  public DbSet<Product> Products => Set<Product>();
+ public DbSet<HoodieReservation> HoodieReservations => Set<HoodieReservation>();
  public DbSet<Order> Orders => Set<Order>();
  public DbSet<OrderItem> OrderItems => Set<OrderItem>();
  public DbSet<TicketType> TicketTypes => Set<TicketType>();
@@ -124,6 +125,23 @@ public sealed class JsoDbContext(DbContextOptions<JsoDbContext> options) : DbCon
   modelBuilder.Entity<AdminUser>().Property(x=>x.SessionVersion).HasDefaultValue(0);
   modelBuilder.Entity<FanUser>().Property(x=>x.IsVip).HasDefaultValue(false);
   modelBuilder.Entity<FanUser>().HasIndex(x=>x.AnniversaryOptIn);
+  modelBuilder.Entity<HoodieReservation>(entity => {
+   entity.ToTable("HoodieReservations");
+   entity.HasKey(x => x.Id);
+   entity.Property(x => x.ConfirmationCode).HasMaxLength(20).IsRequired();
+   entity.Property(x => x.ProductName).HasMaxLength(160).IsRequired();
+   entity.Property(x => x.Size).HasMaxLength(8).IsRequired();
+   entity.Property(x => x.UnitPrice).HasPrecision(14, 2);
+   entity.Property(x => x.Currency).HasMaxLength(8).IsRequired();
+   entity.Property(x => x.CustomerName).HasMaxLength(100).IsRequired();
+   entity.Property(x => x.CustomerPhone).HasMaxLength(32).IsRequired();
+   entity.Property(x => x.City).HasMaxLength(80);
+   entity.Property(x => x.FulfillmentPreference).HasMaxLength(32);
+   entity.Property(x => x.Status).HasMaxLength(20).HasDefaultValue("Pending").IsRequired();
+   entity.HasIndex(x => x.ConfirmationCode).IsUnique();
+   entity.HasIndex(x => new { x.Status, x.CreatedAt });
+   entity.HasIndex(x => x.ProductId);
+  });
   modelBuilder.Entity<Product>().HasIndex(x=>x.Slug).IsUnique();
   modelBuilder.Entity<Product>().HasIndex(x=>new{x.IsActive,x.Category});
   modelBuilder.Entity<Product>().Property(x=>x.Price).HasPrecision(14,2);
