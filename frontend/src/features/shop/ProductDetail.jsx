@@ -62,7 +62,7 @@ export default function ProductDetail({ slug, cart, onOpenCart }) {
           <button type="button" onClick={copyLink} className="inline-flex items-center gap-2 rounded-full border border-slate-200 px-5 py-3 font-bold"><Copy size={16} />{copied ? 'Lien copié' : 'Copier le lien'}</button>
         </div>
       </div>
-      {(slug.toLowerCase().includes('hoodie') || slug.toLowerCase().includes('sweat') || name?.toLowerCase().includes('premium')) && <div id="hoodie-reservation" className='col-span-full scroll-mt-24 px-7 pb-8 sm:px-10'><HoodieReservationForm product={product} /></div>}
+      {isHoodieReservation && <div id="hoodie-reservation" className='col-span-full scroll-mt-24 px-7 pb-8 sm:px-10'><HoodieReservationForm product={product} /></div>}
     </article>}
   </section>
 }
