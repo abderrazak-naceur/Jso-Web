@@ -23,6 +23,10 @@ export default function ProductDetail({ slug, cart, onOpenCart }) {
 
   const product = state.product
   const name = pick(product, 'name', 'Name')
+  const isHoodieReservation = /hoodie|sweat|classique/i.test(`${slug} ${name || ''}`)
+  function goToReservation() {
+    document.getElementById('hoodie-reservation')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
   useDocumentTitle(name || 'Boutique')
 
   async function copyLink() {
@@ -51,12 +55,14 @@ export default function ProductDetail({ slug, cart, onOpenCart }) {
         <p className="mt-auto pt-8 text-3xl font-black text-jso-navy">{formatMoney(pick(product, 'price', 'Price'), pick(product, 'currency', 'Currency') || 'TND')}</p>
         <div className="mt-6 flex flex-wrap gap-3">
           {pick(product, 'inStock', 'InStock')
-            ? <button type="button" onClick={() => { cart.add({ id: pick(product, 'id', 'Id'), name, price: pick(product, 'price', 'Price'), currency: pick(product, 'currency', 'Currency'), imageUrl: pick(product, 'imageUrl', 'ImageUrl') }); onOpenCart() }} className="rounded-full bg-jso-navy px-6 py-3 font-bold text-white">Ajouter au panier</button>
+            ? isHoodieReservation
+              ? <button type="button" onClick={goToReservation} className="rounded-full bg-jso-navy px-6 py-3 font-bold text-white">Commander — Pré-réserver</button>
+              : <button type="button" onClick={() => { cart.add({ id: pick(product, 'id', 'Id'), name, price: pick(product, 'price', 'Price'), currency: pick(product, 'currency', 'Currency'), imageUrl: pick(product, 'imageUrl', 'ImageUrl') }); onOpenCart() }} className="rounded-full bg-jso-navy px-6 py-3 font-bold text-white">Ajouter au panier</button>
             : <span className="rounded-full bg-slate-100 px-5 py-3 font-bold text-slate-500">Épuisé</span>}
           <button type="button" onClick={copyLink} className="inline-flex items-center gap-2 rounded-full border border-slate-200 px-5 py-3 font-bold"><Copy size={16} />{copied ? 'Lien copié' : 'Copier le lien'}</button>
         </div>
       </div>
-      {(slug.toLowerCase().includes('hoodie') || slug.toLowerCase().includes('sweat') || name?.toLowerCase().includes('premium')) && <div className='col-span-full px-7 pb-8 sm:px-10'><HoodieReservationForm product={product} /></div>}
+      {(slug.toLowerCase().includes('hoodie') || slug.toLowerCase().includes('sweat') || name?.toLowerCase().includes('premium')) && <div id="hoodie-reservation" className='col-span-full scroll-mt-24 px-7 pb-8 sm:px-10'><HoodieReservationForm product={product} /></div>}
     </article>}
   </section>
 }
