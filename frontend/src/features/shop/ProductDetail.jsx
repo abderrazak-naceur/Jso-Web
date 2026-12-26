@@ -4,6 +4,7 @@ import { publicApi } from '../../lib/api'
 import { formatMoney, pick } from '../../lib/format'
 import { useDocumentTitle } from '../../lib/useDocumentTitle'
 import { sharePreviewUrl } from '../../lib/sharePreviewUrl'
+import HoodieReservationForm from './HoodieReservationForm'
 
 export default function ProductDetail({ slug, cart, onOpenCart }) {
   const [state, setState] = useState({ status: 'loading', product: null })
@@ -55,6 +56,7 @@ export default function ProductDetail({ slug, cart, onOpenCart }) {
           <button type="button" onClick={copyLink} className="inline-flex items-center gap-2 rounded-full border border-slate-200 px-5 py-3 font-bold"><Copy size={16} />{copied ? 'Lien copié' : 'Copier le lien'}</button>
         </div>
       </div>
+      {(slug.toLowerCase().includes('hoodie') || slug.toLowerCase().includes('sweat') || name?.toLowerCase().includes('premium')) && <div className='col-span-full px-7 pb-8 sm:px-10'><HoodieReservationForm product={product} /></div>}
     </article>}
   </section>
 }
