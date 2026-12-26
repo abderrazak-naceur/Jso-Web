@@ -21,6 +21,7 @@ public sealed class HoodieReservationsController(JsoDbContext db, AuditService a
         ["Cancelled"] = []
     };
 
+    [AllowAnonymous]
     [HttpPost]
     [EnableRateLimiting("public-write")]
     public async Task<IActionResult> Create(CreateHoodieReservationRequest request, CancellationToken ct)
